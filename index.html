@@ -3526,6 +3526,7 @@
                 <button type="button" onclick="closeModal('shortcuts-menu-modal'); window.openDevModerationPanel();" class="p-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 flex flex-col items-center gap-1 text-[10px] font-extrabold text-rose-100"><span class="text-lg">🛡️</span><span>قفل وحظر</span></button>
                 <button type="button" onclick="closeModal('shortcuts-menu-modal'); window.openSelfNotesChat();" class="p-3 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-teal-600/25 hover:from-emerald-500/40 hover:to-teal-600/40 border border-emerald-400/45 flex flex-col items-center gap-1 text-[10px] font-extrabold text-emerald-100"><span class="text-lg">📝</span><span>رسائلي</span></button>
                 <button type="button" onclick="closeModal('shortcuts-menu-modal'); window.openFloatingMediaPlayer();" class="p-3 rounded-2xl bg-gradient-to-br from-sky-500/25 to-purple-600/25 hover:from-sky-500/40 hover:to-purple-600/40 border border-sky-400/45 flex flex-col items-center gap-1 text-[10px] font-extrabold text-sky-100"><span class="text-lg">🎬</span><span>مشغل ويوتيوب</span></button>
+                <button type="button" onclick="closeModal('shortcuts-menu-modal'); openModal('real-compressor-modal');" class="p-3 rounded-2xl bg-gradient-to-br from-rose-500/25 to-amber-500/25 hover:from-rose-500/40 hover:to-amber-500/40 border border-amber-400/45 flex flex-col items-center gap-1 text-[10px] font-extrabold text-amber-100"><span class="text-lg">🗜</span><span>ضاغط حقيقي</span></button>
                 <button type="button" onclick="closeModal('shortcuts-menu-modal'); window.openManualDownloadCenter();" class="p-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 flex flex-col items-center gap-1 text-[10px] font-extrabold text-amber-100"><span class="text-lg">⬇</span><span>التحميل اليدوي</span></button>
                 <button type="button" onclick="closeModal('shortcuts-menu-modal'); window.openNotifPoolPicker();" class="p-3 rounded-2xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 flex flex-col items-center gap-1 text-[10px] font-extrabold text-purple-100"><span class="text-lg">🎲</span><span>نغمات تلقائية</span></button>
                 <button type="button" onclick="closeModal('shortcuts-menu-modal'); window.enableAndTestAbyssNotifications();" class="p-3 rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/45 flex flex-col items-center gap-1 text-[10px] font-bold text-emerald-100"><span class="text-lg">🔔</span><span>تفعيل الإشعارات</span></button>
@@ -8309,6 +8310,16 @@
                 const vidAttr = resolvedVid ? `src="${resolvedVid}"` : `data-cloud-src="${stk.video}"`;
                 const vSizeLabel = stk.videoSize ? ` • ${formatFileSize(stk.videoSize)}` : '';
                 const needsTapLoad = !resolvedVid && isCloudChunkUrl(stk.video);
+                const isGofileHtmlPage = (typeof stk.video === 'string' && /^https?:\/\/gofile\.io\/d\//i.test(stk.video));
+                if (isGofileHtmlPage) {
+                    return `
+                        <div class="p-3 rounded-2xl bg-black/45 border border-amber-400/40 space-y-2 text-center">
+                            <div class="text-xs font-extrabold text-amber-200">🎬 ${escapeHtml(stk.name || 'استيكر فيديو')}${vSizeLabel}</div>
+                            <div class="text-[10px] text-slate-300">مرفوع على GoFile (صفحة ويب) — اضغط للتحميل والتشغيل المباشر:</div>
+                            <a href="${stk.video}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-abyss-950 text-xs font-extrabold">⬇ فتح / تحميل من GoFile</a>
+                        </div>
+                    `;
+                }
                 return `
                     <div class="space-y-1.5">
                         <video id="stk_vid_${m.id}" ${vidAttr} ${isVidPlaying ? '' : 'muted'} preload="metadata" loop playsinline class="rounded-xl max-h-56 max-w-full bg-black/40 ${needsTapLoad ? 'min-h-[60px]' : ''}"></video>
@@ -20880,6 +20891,175 @@
             }
             if (typeof selectRoom === 'function') selectRoom(selfCode, selfName);
             if (typeof showToast === 'function') showToast('📝 فتحت دردشة رسائلك المحفوظة (مراسلة نفسك)', 'success');
+        };
+    </script>
+
+
+    <!-- ==================== REAL IN-BROWSER COMPRESSOR (Images / Video / Files) ==================== -->
+    <div id="real-compressor-modal" onclick="if(event.target===this) closeModal('real-compressor-modal')" class="fixed inset-0 z-[138] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-md rounded-3xl bg-abyss-900 border border-amber-400/40 p-5 space-y-3.5 shadow-2xl" dir="rtl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <div>
+                    <h3 class="font-extrabold text-white text-sm">🗜 ضاغط الوسائط والملفات الحقيقي</h3>
+                    <p class="text-[10px] text-amber-200">يعيد ترميز الصور (WebP) والفيديوهات (360p/480p) والمستندات (Gzip)</p>
+                </div>
+                <button type="button" onclick="closeModal('real-compressor-modal')" class="p-1 text-slate-300">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <label class="text-slate-300 font-bold">قوة ضغط الفيديو:
+                    <select id="rc-vid-preset" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-xs">
+                        <option value="240">240p أقصى ضغط (~250 kbps)</option>
+                        <option value="360">360p خفيف جداً (~450 kbps)</option>
+                        <option value="480" selected>480p متوازن (~800 kbps)</option>
+                        <option value="720">720p واضح (~1.5 Mbps)</option>
+                    </select>
+                </label>
+                <label class="text-slate-300 font-bold">جودة الصورة:
+                    <select id="rc-img-q" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-xs">
+                        <option value="0.35">أقصى ضغط (35%)</option>
+                        <option value="0.50">أصغر حجم (50%)</option>
+                        <option value="0.68" selected>متوازن (68%)</option>
+                        <option value="0.82">عالي (82%)</option>
+                    </select>
+                </label>
+            </div>
+            <label class="block w-full text-center py-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-dashed border-amber-400/50 text-xs font-extrabold text-amber-100 cursor-pointer">
+                + اختر صورة / فيديو / مستند للضغط الحقيقي
+                <input type="file" id="rc-file-inp" class="hidden" onchange="window.runRealCompressor(event)">
+            </label>
+            <div class="space-y-1.5">
+                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                    <div id="rc-prog-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+                </div>
+                <div id="rc-status" class="text-[11px] text-slate-300 text-center font-bold">جاهز — اختر أي ملف لرؤية التوفير الفعلي</div>
+            </div>
+            <div id="rc-preview-box" class="hidden grid grid-cols-2 gap-2 text-center text-[10px] font-bold">
+                <div class="bg-black/45 p-1.5 rounded-xl border border-white/10">
+                    <div class="text-slate-400 mb-1">قبل الضغط</div>
+                    <img id="rc-prev-before-img" class="hidden w-full h-24 object-contain rounded-lg mx-auto">
+                    <video id="rc-prev-before-vid" muted playsinline controls class="hidden w-full h-24 object-contain rounded-lg mx-auto"></video>
+                </div>
+                <div class="bg-black/45 p-1.5 rounded-xl border border-emerald-400/35">
+                    <div class="text-emerald-300 mb-1">بعد الضغط</div>
+                    <img id="rc-prev-after-img" class="hidden w-full h-24 object-contain rounded-lg mx-auto">
+                    <video id="rc-prev-after-vid" muted playsinline controls class="hidden w-full h-24 object-contain rounded-lg mx-auto"></video>
+                </div>
+            </div>
+            <div id="rc-actions" class="hidden grid grid-cols-1 gap-2">
+                <a id="rc-dl-link" href="#" download="compressed" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold text-center">⬇ تحميل الملف المضغوط الآن</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.runRealCompressor = async function(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            const st = document.getElementById('rc-status');
+            const bar = document.getElementById('rc-prog-bar');
+            const acts = document.getElementById('rc-actions');
+            const dl = document.getElementById('rc-dl-link');
+            acts.classList.add('hidden');
+            bar.style.width = '5%';
+            const fmt = (b) => b >= 1048576 ? (b/1048576).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
+            const showResult = (blob, outName) => {
+                bar.style.width = '100%';
+                const saved = Math.max(0, Math.round((1 - blob.size / file.size) * 100));
+                st.textContent = `✓ تم الضغط! ${fmt(file.size)} ← ${fmt(blob.size)} (توفير ${saved}%)`;
+                const outUrl = URL.createObjectURL(blob);
+                dl.href = outUrl;
+                dl.download = outName;
+                const pbox = document.getElementById('rc-preview-box');
+                const bi = document.getElementById('rc-prev-before-img'), ai = document.getElementById('rc-prev-after-img');
+                const bv = document.getElementById('rc-prev-before-vid'), av = document.getElementById('rc-prev-after-vid');
+                [bi, ai, bv, av].forEach(x => { if (x) x.classList.add('hidden'); });
+                if ((file.type || '').startsWith('image/') && bi && ai) {
+                    bi.src = URL.createObjectURL(file); ai.src = outUrl;
+                    bi.classList.remove('hidden'); ai.classList.remove('hidden');
+                    if (pbox) pbox.classList.remove('hidden');
+                } else if ((file.type || '').startsWith('video/') && bv && av) {
+                    bv.src = URL.createObjectURL(file); av.src = outUrl;
+                    bv.classList.remove('hidden'); av.classList.remove('hidden');
+                    if (pbox) pbox.classList.remove('hidden');
+                }
+                acts.classList.remove('hidden');
+            };
+
+            try {
+                // 1. REAL IMAGE COMPRESSION (Canvas -> WebP/JPEG)
+                if ((file.type || '').startsWith('image/')) {
+                    const q = Number(document.getElementById('rc-img-q').value || 0.68);
+                    const img = new Image();
+                    const obj = URL.createObjectURL(file);
+                    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = obj; });
+                    const maxDim = 1280;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(obj);
+                    bar.style.width = '65%';
+                    const blob = await new Promise(r => c.toBlob(r, 'image/webp', q));
+                    if (blob) { showResult(blob, file.name.replace(/\.[^.]+$/, '') + '_min.webp'); return; }
+                }
+
+                // 2. REAL VIDEO RE-ENCODING (MediaRecorder 360p/480p/720p)
+                if ((file.type || '').startsWith('video/') && typeof MediaRecorder !== 'undefined') {
+                    const targetH = Number(document.getElementById('rc-vid-preset').value || 480);
+                    const bitrate = targetH === 240 ? 250000 : (targetH === 360 ? 450000 : (targetH === 480 ? 800000 : 1500000));
+                    const v = document.createElement('video');
+                    v.src = URL.createObjectURL(file);
+                    v.muted = true; v.playsInline = true;
+                    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = rej; });
+                    const ratio = v.videoWidth && v.videoHeight ? (v.videoWidth / v.videoHeight) : (16/9);
+                    const h = Math.min(targetH, v.videoHeight || targetH);
+                    const w = Math.round(h * ratio);
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    const cx = c.getContext('2d');
+                    const stream = c.captureStream(24);
+                    // Attach original audio track when supported
+                    try {
+                        const vs = v.captureStream ? v.captureStream() : (v.mozCaptureStream ? v.mozCaptureStream() : null);
+                        if (vs) vs.getAudioTracks().forEach(t => stream.addTrack(t));
+                    } catch (e) {}
+                    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus'
+                        : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+                    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+                    const chunks = [];
+                    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                    st.textContent = `⏳ جاري ضغط الفيديو (${w}×${h})... لا تغلق النافذة`;
+                    rec.start(250);
+                    v.play();
+                    const tick = () => {
+                        if (v.paused || v.ended) return;
+                        cx.drawImage(v, 0, 0, w, h);
+                        if (v.duration > 0) bar.style.width = Math.min(98, Math.round((v.currentTime / v.duration) * 100)) + '%';
+                        requestAnimationFrame(tick);
+                    };
+                    v.onplay = tick;
+                    await new Promise(res => { v.onended = () => { rec.stop(); res(); }; });
+                    await new Promise(res => { rec.onstop = res; });
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    showResult(blob, file.name.replace(/\.[^.]+$/, '') + `_${targetH}p.webm`);
+                    return;
+                }
+
+                // 3. REAL GZIP FOR DOCUMENTS / TEXT / CODE
+                if (typeof CompressionStream !== 'undefined') {
+                    st.textContent = '⏳ جاري ضغط الملف بـ Gzip...';
+                    const cs = new CompressionStream('gzip');
+                    const blob = await new Response(file.stream().pipeThrough(cs)).blob();
+                    showResult(blob, file.name + '.abyssgz');
+                    return;
+                }
+                st.textContent = 'متصفحك لا يدعم الضغط المحلي لهذا النوع من الملفات.';
+            } catch (e) {
+                st.textContent = 'تعذّر الضغط: ' + (e.message || 'خطأ غير معروف');
+            }
         };
     </script>
 
