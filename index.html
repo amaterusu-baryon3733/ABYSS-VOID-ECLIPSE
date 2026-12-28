@@ -4331,10 +4331,6 @@
                 return;
             }
             const prof = getActiveUploadProfile();
-            if (fileSize > 15 * 1024 * 1024 && typeof pathPrefix === 'string' && pathPrefix.includes('sticker')) {
-                const okBig = confirm(`حجم الاستيكر كبير جداً (${formatFileSize(fileSize)}) وقد يأخذ وقتاً طويلاً أو يتوقف.\nيُنصح بملف أقل من 10MB أو ضغطه أولاً.\nهل تريد المتابعة على أي حال؟`);
-                if (!okBig) throw new Error('upload_cancelled');
-            }
             dataSaverEnabled = Boolean(prof.saveData);
             try { localStorage.setItem('abyssal_data_saver_v1', dataSaverEnabled ? '1' : '0'); } catch (e) {}
             updateUploadModeButtonsUI();
