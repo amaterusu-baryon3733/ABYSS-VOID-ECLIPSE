@@ -20902,78 +20902,542 @@
 
 
     <!-- ==================== REAL IN-BROWSER COMPRESSOR (Images / Video / Files) ==================== -->
-    <div id="real-compressor-modal" onclick="if(event.target===this) closeModal('real-compressor-modal')" class="fixed inset-0 z-[138] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="w-full max-w-md rounded-3xl bg-abyss-900 border border-amber-400/40 p-5 space-y-3.5 shadow-2xl" dir="rtl">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+    <div id="real-compressor-modal" onclick="if(event.target===this) closeModal('real-compressor-modal')" class="fixed inset-0 z-[138] hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md">
+        <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-abyss-900 border border-amber-400/40 p-4 sm:p-5 space-y-3 shadow-2xl" dir="rtl">
+            <!-- Header -->
+            <div class="flex items-start justify-between border-b border-white/10 pb-2.5 gap-2">
                 <div>
-                    <h3 class="font-extrabold text-white text-sm">🗜 ضاغط الوسائط والملفات الحقيقي</h3>
-                    <p class="text-[10px] text-amber-200">يعيد ترميز الصور (WebP) والفيديوهات (360p/480p) والمستندات (Gzip)</p>
+                    <h3 class="font-extrabold text-white text-sm sm:text-base flex items-center gap-1.5">⚡ محرك ضغط الفيديو والملفات الضخم <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200">v8.1 CODEC PRO</span></h3>
+                    <p class="text-[10px] text-amber-200/90 mt-0.5">اضغط فيديو • قطّع فتافيت بدون نت • خزّن محلياً • ارفع بـ30 محاولة • فك وجمّع للقرص</p>
                 </div>
-                <button type="button" onclick="closeModal('real-compressor-modal')" class="p-1 text-slate-300">✕</button>
+                <button type="button" onclick="closeModal('real-compressor-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 text-xs font-bold">✕</button>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <label class="text-slate-300 font-bold">قوة ضغط الفيديو:
-                    <select id="rc-vid-preset" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-xs">
-                        <option value="720" selected>720p HD متوازن (2.8 Mbps • 30fps)</option>
-                        <option value="1080">1080p عالي الجودة (5.0 Mbps • 30fps)</option>
-                        <option value="480">480p خفيف ونظيف (1.4 Mbps • 30fps)</option>
-                    </select>
-                </label>
-                <label class="text-slate-300 font-bold">جودة الصورة:
-                    <select id="rc-img-q" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-xs">
-                        <option value="0.68">خفيف ونظيف (68%)</option>
-                        <option value="0.78" selected>متوازن ممتاز (78%)</option>
-                        <option value="0.88">جودة عالية جداً (88%)</option>
-                    </select>
-                </label>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-4 gap-1 bg-black/40 p-1 rounded-2xl border border-white/10 text-[10px] font-extrabold">
+                <button type="button" data-rctab="video" onclick="window.switchRcTab('video')" class="rc-tab-btn py-2 rounded-xl bg-amber-500/30 text-amber-100 border border-amber-400/45 transition">🎬 ضغط فيديو</button>
+                <button type="button" data-rctab="pack" onclick="window.switchRcTab('pack')" class="rc-tab-btn py-2 rounded-xl text-slate-300 hover:text-white border border-transparent transition">📦 تقطيع وإرسال</button>
+                <button type="button" data-rctab="join" onclick="window.switchRcTab('join')" class="rc-tab-btn py-2 rounded-xl text-slate-300 hover:text-white border border-transparent transition">🧩 فك وتجميع</button>
+                <button type="button" data-rctab="vault" onclick="window.switchRcTab('vault')" class="rc-tab-btn py-2 rounded-xl text-slate-300 hover:text-white border border-transparent transition">💾 الخزنة</button>
             </div>
-            <label class="block w-full text-center py-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-dashed border-amber-400/50 text-xs font-extrabold text-amber-100 cursor-pointer">
-                + اختر صورة / فيديو / مستند للضغط الحقيقي
-                <input type="file" id="rc-file-inp" class="hidden" onchange="window.runRealCompressor(event)">
-            </label>
-            <div class="space-y-1.5">
+
+            <!-- ==================== TAB 1: IN-BROWSER VIDEO & MEDIA COMPRESSOR ==================== -->
+            <div id="rc-tab-video" class="rc-tab-pane space-y-3">
+                <div class="grid grid-cols-2 gap-2 text-[10.5px]">
+                    <label class="text-slate-300 font-bold">إعداد ضغط الفيديو (داخل المتصفح):
+                        <select id="rc-vid-preset" onchange="window.updateRcVideoPresetUI()" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-[11px]">
+                            <option value="ultra">فتافيت للنت الميت (240p • 250k • 20fps)</option>
+                            <option value="anime" selected>أنمي خفيف نظيف (360p • 500k • 24fps)</option>
+                            <option value="bal">متوازن للموبايل (480p • 900k • 24fps)</option>
+                            <option value="hd">HD واضح (720p • 1.8M • 30fps)</option>
+                            <option value="custom">مخصص (تحكم كامل)</option>
+                        </select>
+                    </label>
+                    <label class="text-slate-300 font-bold">جودة الصور (WebP):
+                        <select id="rc-img-q" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-[11px]">
+                            <option value="0.58">فتافيت (58%)</option>
+                            <option value="0.72" selected>متوازن ممتاز (72%)</option>
+                            <option value="0.86">عالي جداً (86%)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <!-- Custom video controls -->
+                <div id="rc-custom-vid-box" class="hidden grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-black/35 border border-white/10 text-[10px]">
+                    <label class="text-slate-300 font-bold">أقصى عرض (px)
+                        <input id="rc-cus-w" type="number" value="640" min="160" max="1920" step="16" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-lg px-2 py-1 text-white">
+                    </label>
+                    <label class="text-slate-300 font-bold">البت ريت (kbps)
+                        <input id="rc-cus-kbps" type="number" value="650" min="100" max="8000" step="50" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-lg px-2 py-1 text-white">
+                    </label>
+                    <label class="text-slate-300 font-bold">الفريمات (FPS)
+                        <input id="rc-cus-fps" type="number" value="24" min="10" max="60" step="1" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-lg px-2 py-1 text-white">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10.5px] p-2.5 rounded-2xl bg-black/35 border border-sky-400/25">
+                    <label class="text-sky-200 font-bold">محرك الكوديك (Codec):
+                        <select id="rc-vid-codec" class="mt-1 w-full bg-abyss-950 border border-sky-400/35 rounded-xl px-2 py-1.5 text-white text-[11px]">
+                            <option value="auto" selected>تلقائي ذكي (AV1 ← HEVC ← VP9 ← H.264)</option>
+                            <option value="av1">AV1 — أقوى ضغط وأقل نت</option>
+                            <option value="hevc">HEVC / H.265 — ممتاز للأنمي والأفلام</option>
+                            <option value="vp9">VP9 — ممتاز للويب والجودة العالية</option>
+                            <option value="h264">H.264 / MP4 — متوافق 100% مع Safari والآيفون</option>
+                            <option value="vp8">VP8 — احتياطي للأجهزة القديمة</option>
+                        </select>
+                    </label>
+                    <div class="flex flex-col justify-between gap-1">
+                        <label class="flex items-center gap-2 text-[10px] text-slate-300 font-bold">
+                            <input type="checkbox" id="rc-keep-audio" checked class="accent-amber-400">
+                            احتفظ بصوت الفيديو
+                        </label>
+                        <button type="button" onclick="window.scanAbyssCodecs()" class="w-full py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-100 text-[10px] font-extrabold">🔍 فحص كوديكات جهازك (AV1 / HEVC / Safari)</button>
+                    </div>
+                </div>
+                <div id="rc-codec-probe-box" class="hidden grid grid-cols-5 gap-1 text-center text-[9px] font-extrabold"></div>
+
+                <label class="block w-full text-center py-3 rounded-2xl bg-gradient-to-r from-amber-500/25 to-rose-500/25 hover:from-amber-500/35 hover:to-rose-500/35 border border-dashed border-amber-400/55 text-xs font-extrabold text-amber-100 cursor-pointer">
+                    + اختر فيديو / صورة / مستند للضغط الفعلي الآن
+                    <input type="file" id="rc-file-inp" class="hidden" onchange="window.runRealCompressor(event)">
+                </label>
+
+                <div id="rc-vid-warn" class="hidden text-[10px] text-amber-200 bg-amber-500/15 border border-amber-400/35 rounded-xl px-3 py-2 font-bold"></div>
+
+                <!-- Live Metrics -->
+                <div class="space-y-1.5">
+                    <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div id="rc-prog-bar" class="h-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+                    </div>
+                    <div id="rc-status" class="text-[11px] text-slate-200 text-center font-bold">جاهز — اختر أي فيديو أو صورة أو ملف لتشغيل الضغط</div>
+                    <div id="rc-stats-grid" class="hidden grid grid-cols-4 gap-1.5 text-center text-[9.5px] font-bold">
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">الأصل</div><div id="rc-stat-orig" class="text-white">-</div></div>
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">النتيجة</div><div id="rc-stat-out" class="text-emerald-300">-</div></div>
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">التوفير</div><div id="rc-stat-save" class="text-amber-300">-</div></div>
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">الوقت/ETA</div><div id="rc-stat-eta" class="text-sky-300">-</div></div>
+                    </div>
+                    <button type="button" id="rc-abort-vid-btn" onclick="window.abortRealVideoCompress()" class="hidden w-full py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-600/55 border border-rose-400/50 text-rose-100 text-[10.5px] font-extrabold">⏹ إيقاف ضغط الفيديو الآن</button>
+                </div>
+
+                <!-- Before/After preview -->
+                <div id="rc-preview-box" class="hidden grid grid-cols-2 gap-2 text-center text-[10px] font-bold">
+                    <div class="bg-black/45 p-1.5 rounded-xl border border-white/10">
+                        <div class="text-slate-400 mb-1">قبل الضغط</div>
+                        <img id="rc-prev-before-img" class="hidden w-full h-24 object-contain rounded-lg mx-auto">
+                        <video id="rc-prev-before-vid" muted playsinline controls class="hidden w-full h-24 object-contain rounded-lg mx-auto"></video>
+                    </div>
+                    <div class="bg-black/45 p-1.5 rounded-xl border border-emerald-400/35">
+                        <div class="text-emerald-300 mb-1">بعد الضغط</div>
+                        <img id="rc-prev-after-img" class="hidden w-full h-24 object-contain rounded-lg mx-auto">
+                        <video id="rc-prev-after-vid" muted playsinline controls class="hidden w-full h-24 object-contain rounded-lg mx-auto"></video>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div id="rc-actions" class="hidden grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="window.sendCompressedDirectly()" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-abyss-950 text-[10.5px] font-extrabold text-center">🚀 إرسال للشات</button>
+                    <a id="rc-dl-link" href="#" download="compressed" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-extrabold text-center">⬇ تحميل</a>
+                    <button type="button" onclick="window.sendLastCompressedToPacker()" class="py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[10.5px] font-extrabold text-center">📦 قطّعه حزمة</button>
+                </div>
+
+                <!-- FFmpeg studio commands for PC/Termux -->
+                <details class="rounded-2xl bg-black/35 border border-purple-400/25 p-2.5 text-[10px]">
+                    <summary class="cursor-pointer font-extrabold text-purple-200">⚡ أوامر FFmpeg احترافية (كمبيوتر / Termux — أعلى ضغط بدون خسارة)</summary>
+                    <div class="mt-2 grid grid-cols-1 gap-1.5">
+                        <button type="button" onclick="window.copyBestFfmpegCmd('anime')" class="py-1.5 px-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-purple-100 font-bold text-right">📋 أنمي 720p H.265 (CRF 24 — يحتفظ بكل الفريمات والحركة السريعة)</button>
+                        <button type="button" onclick="window.copyBestFfmpegCmd('movie')" class="py-1.5 px-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-100 font-bold text-right">📋 فيلم 2GB+ H.265 10-bit (CRF 26 — فتافيت نظيفة جداً)</button>
+                        <button type="button" onclick="window.copyBestFfmpegCmd('av1')" class="py-1.5 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-100 font-bold text-right">📋 أقصى ضغط في العالم AV1 (CRF 34 — أصغر حجم ممكن)</button>
+                        <button type="button" onclick="window.copyBestFfmpegCmd('safari')" class="py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 font-bold text-right">📋 Safari / آيفون H.264 MP4 (يشتغل على كل جهاز 100%)</button>
+                    </div>
+                </details>
+            </div>
+
+            <!-- ==================== TAB 2: ZERO-RAM CHUNK PACKER & ULTRA-RESILIENT SENDER ==================== -->
+            <div id="rc-tab-pack" class="rc-tab-pane hidden space-y-3">
+                <div class="grid grid-cols-2 gap-2 text-[10.5px]">
+                    <label class="text-slate-300 font-bold">حجم القطعة (فتفوتة):
+                        <select id="rc-chunk-size" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-[11px]">
+                            <option value="2">2 MB (نت ضعيف جداً / ميت)</option>
+                            <option value="5">5 MB (نت موبايل ضعيف)</option>
+                            <option value="10">10 MB (متوازن)</option>
+                            <option value="20" selected>20 MB (سريع للأفلام الضخمة)</option>
+                            <option value="auto">تلقائي ذكي حسب حجم الملف</option>
+                        </select>
+                    </label>
+                    <label class="text-slate-300 font-bold">محرك ضغط القطع:
+                        <select id="rc-chunk-algo" class="mt-1 w-full bg-abyss-950 border border-white/15 rounded-xl px-2 py-1.5 text-white text-[11px]">
+                            <option value="smart-gz">ذكي Gzip (يحتفظ بالأصغر فقط)</option>
+                            <option value="smart-df">ذكي Deflate-Raw (أسرع)</option>
+                            <option value="none" selected>بدون إعادة ضغط (إرسال مباشر أسرع للـ MP4)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="text-[10px] text-sky-200/90 bg-sky-500/10 border border-sky-400/25 rounded-xl p-2.5 leading-relaxed">
+                    • كل قطعة بيتحسب لها <b>بصمة CRC32</b> عشان تتأكد إن مفيش بايت اتلف.<br>
+                    • الضغط الذكي بيقارن حجم القطعة قبل وبعد: لو كبرت بايت واحد بيسيبها أصلية.<br>
+                    • الإرسال بيبعت <b>الدليل الأول</b> + <b>30 محاولة لكل قطعة</b> + جولات إعادة للقطع الفاشلة في الآخر.
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-extrabold">
+                    <label class="text-center py-2.5 px-2 rounded-2xl bg-gradient-to-r from-sky-600/45 to-purple-600/45 hover:from-sky-500/60 hover:to-purple-500/60 border border-sky-300/50 text-white cursor-pointer">
+                        📤 قطّع واضغط وارفع للشات فوراً
+                        <input type="file" id="rc-pack-send-inp" class="hidden" onchange="window.abyssBatchSendLargeFile(event)">
+                    </label>
+                    <label class="text-center py-2.5 px-2 rounded-2xl bg-emerald-600/30 hover:bg-emerald-500/40 border border-emerald-400/45 text-emerald-100 cursor-pointer">
+                        💾 قطّع واضغط بدون نت (للخزنة)
+                        <input type="file" id="rc-pack-vault-inp" class="hidden" onchange="window.abyssPreparePackOffline(event)">
+                    </label>
+                </div>
+
+                <label class="block text-center py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-[10.5px] font-bold cursor-pointer">
+                    ✂️ أو نزّل القطع كملفات يدوية (.abysspart + manifest)
+                    <input type="file" class="hidden" onchange="window.abyssSplitLargeFile(event)">
+                </label>
+
+                <div class="space-y-1.5">
+                    <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div id="rc-pack-bar" class="h-full bg-gradient-to-r from-sky-400 via-purple-400 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+                    </div>
+                    <div id="rc-chunk-status" class="text-[10.5px] text-slate-200 text-center font-bold">جاهز لتقطيع أي ملف (حتى 2GB+ أو أكتر) بدون استهلاك رام.</div>
+                    <div id="rc-pack-stats" class="hidden grid grid-cols-4 gap-1.5 text-center text-[9.5px] font-bold">
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">القطع</div><div id="rc-ps-chunks" class="text-white">0/0</div></div>
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">توفير ضغط</div><div id="rc-ps-saved" class="text-emerald-300">0%</div></div>
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">السرعة</div><div id="rc-ps-speed" class="text-sky-300">-</div></div>
+                        <div class="bg-black/40 rounded-xl p-1.5 border border-white/10"><div class="text-slate-400">فاشلة</div><div id="rc-ps-fail" class="text-rose-300">0</div></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" id="rc-batch-pause-btn" onclick="window.toggleAbyssBatchPause()" class="hidden py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/45 text-amber-100 text-[10.5px] font-extrabold">⏸ إيقاف مؤقت</button>
+                        <button type="button" id="rc-batch-abort-btn" onclick="window.abortAbyssBatch()" class="hidden py-1.5 rounded-xl bg-rose-600/30 border border-rose-400/45 text-rose-100 text-[10.5px] font-extrabold">⏹ إلغاء</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 3: JOIN & DECOMPRESS ==================== -->
+            <div id="rc-tab-join" class="rc-tab-pane hidden space-y-3">
+                <div class="space-y-2">
+                    <div class="text-[11px] font-extrabold text-emerald-200">1️⃣ تجميع وفك ضغط من ملفات محلية (.abysspart + manifest)</div>
+                    <label class="block text-center py-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-dashed border-emerald-400/45 text-emerald-100 text-xs font-extrabold cursor-pointer">
+                        🔗 اختر ملفات .abysspart ومعاها .abyssmanifest.json
+                        <input type="file" multiple class="hidden" onchange="window.abyssJoinLargeChunks(event)">
+                    </label>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-white/10">
+                    <div class="text-[11px] font-extrabold text-sky-200">2️⃣ تحميل وفك وتجميع من كود الحزمة (السحابة)</div>
+                    <div class="flex gap-1.5">
+                        <input id="rc-join-pack-id" type="text" placeholder="مثال: pack_1735..." class="flex-1 bg-abyss-950 border border-white/15 rounded-xl px-3 py-2 text-white text-xs" dir="ltr">
+                        <button type="button" onclick="window.abyssDownloadAndJoinPack(document.getElementById('rc-join-pack-id').value.trim())" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-abyss-950 text-xs font-extrabold">⬇ جمّع</button>
+                    </div>
+                </div>
+
                 <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                    <div id="rc-prog-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+                    <div id="rc-join-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-150" style="width:0%"></div>
                 </div>
-                <div id="rc-status" class="text-[11px] text-slate-300 text-center font-bold">جاهز — اختر أي ملف لرؤية التوفير الفعلي</div>
+                <div id="rc-join-status" class="text-[10.5px] text-slate-200 text-center font-bold">يدعم الفحص ببصمة CRC32 + فك الضغط التلقائي لكل قطعة + الحفظ المباشر للقرص.</div>
             </div>
-            <div id="rc-preview-box" class="hidden grid grid-cols-2 gap-2 text-center text-[10px] font-bold">
-                <div class="bg-black/45 p-1.5 rounded-xl border border-white/10">
-                    <div class="text-slate-400 mb-1">قبل الضغط</div>
-                    <img id="rc-prev-before-img" class="hidden w-full h-24 object-contain rounded-lg mx-auto">
-                    <video id="rc-prev-before-vid" muted playsinline controls class="hidden w-full h-24 object-contain rounded-lg mx-auto"></video>
+
+            <!-- ==================== TAB 4: OFFLINE INDEXEDDB VAULT ==================== -->
+            <div id="rc-tab-vault" class="rc-tab-pane hidden space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="text-[11px] font-extrabold text-purple-200">💾 الحزم المقطعة والمحفوظة أوفلاين</div>
+                    <button type="button" onclick="window.renderAbyssChunkVault()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white">↻ تحديث</button>
                 </div>
-                <div class="bg-black/45 p-1.5 rounded-xl border border-emerald-400/35">
-                    <div class="text-emerald-300 mb-1">بعد الضغط</div>
-                    <img id="rc-prev-after-img" class="hidden w-full h-24 object-contain rounded-lg mx-auto">
-                    <video id="rc-prev-after-vid" muted playsinline controls class="hidden w-full h-24 object-contain rounded-lg mx-auto"></video>
+                <div id="rc-vault-list" class="space-y-2 max-h-64 overflow-y-auto text-[10.5px]">
+                    <div class="text-slate-400 text-center py-6">لا توجد حزم محفوظة حالياً.</div>
                 </div>
-            </div>
-            <div id="rc-actions" class="hidden grid grid-cols-1 gap-2">
-                <a id="rc-dl-link" href="#" download="compressed" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold text-center">⬇ تحميل الملف المضغوط الآن</a>
             </div>
         </div>
     </div>
 
     <script>
+    // ==================== ABYSS VIDEO & CHUNK ENGINE v8.0 ====================
+    (function() {
+        const VAULT_DB = 'abyss_chunk_vault_v1';
+        const VAULT_META = 'packs';
+        const VAULT_PARTS = 'parts';
+
+        // Fast CRC32 table for per-chunk integrity verification
+        const CRC_TABLE = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+            let c = i;
+            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            CRC_TABLE[i] = c >>> 0;
+        }
+        window.abyssCrc32 = async function(blob) {
+            const buf = new Uint8Array(await blob.arrayBuffer());
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < buf.length; i++) crc = CRC_TABLE[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+            return ((crc ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0');
+        };
+
+        window.abyssFmtBytes = function(b) {
+            if (!b || b < 0) return '0 B';
+            if (b >= 1073741824) return (b / 1073741824).toFixed(2) + ' GB';
+            if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB';
+            if (b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+            return b + ' B';
+        };
+
+        function fmtEta(sec) {
+            if (!isFinite(sec) || sec <= 0) return '-';
+            sec = Math.round(sec);
+            if (sec >= 3600) return `${Math.floor(sec/3600)}س ${Math.floor((sec%3600)/60)}د`;
+            if (sec >= 60) return `${Math.floor(sec/60)}د ${sec%60}ث`;
+            return `${sec}ث`;
+        }
+
+        // Open IndexedDB Vault
+        function openVault() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(VAULT_DB, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(VAULT_META)) db.createObjectStore(VAULT_META, { keyPath: 'packId' });
+                    if (!db.objectStoreNames.contains(VAULT_PARTS)) db.createObjectStore(VAULT_PARTS, { keyPath: 'id' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function idbPut(store, obj) {
+            const db = await openVault();
+            return new Promise((res, rej) => {
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).put(obj);
+                tx.oncomplete = () => { db.close(); res(); };
+                tx.onerror = () => { db.close(); rej(tx.error); };
+            });
+        }
+        async function idbGet(store, key) {
+            const db = await openVault();
+            return new Promise((res, rej) => {
+                const tx = db.transaction(store, 'readonly');
+                const r = tx.objectStore(store).get(key);
+                r.onsuccess = () => { db.close(); res(r.result); };
+                r.onerror = () => { db.close(); rej(r.error); };
+            });
+        }
+        async function idbGetAll(store) {
+            const db = await openVault();
+            return new Promise((res, rej) => {
+                const tx = db.transaction(store, 'readonly');
+                const r = tx.objectStore(store).getAll();
+                r.onsuccess = () => { db.close(); res(r.result || []); };
+                r.onerror = () => { db.close(); rej(r.error); };
+            });
+        }
+        async function idbDelPack(packId, totalChunks) {
+            const db = await openVault();
+            return new Promise((res, rej) => {
+                const tx = db.transaction([VAULT_META, VAULT_PARTS], 'readwrite');
+                tx.objectStore(VAULT_META).delete(packId);
+                const ps = tx.objectStore(VAULT_PARTS);
+                for (let i = 0; i < totalChunks; i++) ps.delete(`${packId}_${i}`);
+                tx.oncomplete = () => { db.close(); res(); };
+                tx.onerror = () => { db.close(); rej(tx.error); };
+            });
+        }
+
+        // Smart per-chunk compression (never inflates a byte!)
+        async function compressSliceSmart(rawBlob, algo) {
+            if (algo === 'none' || typeof CompressionStream === 'undefined') {
+                return { blob: rawBlob, mode: 'raw' };
+            }
+            const streamAlgo = algo === 'smart-df' ? 'deflate-raw' : 'gzip';
+            try {
+                const cs = new CompressionStream(streamAlgo);
+                const compBlob = await new Response(rawBlob.stream().pipeThrough(cs)).blob();
+                if (compBlob && compBlob.size > 0 && compBlob.size < rawBlob.size * 0.995) {
+                    return { blob: compBlob, mode: streamAlgo === 'deflate-raw' ? 'df' : 'gz' };
+                }
+            } catch (e) {}
+            return { blob: rawBlob, mode: 'raw' };
+        }
+
+        async function decompressSlice(blob, mode) {
+            if (!mode || mode === 'raw' || typeof DecompressionStream === 'undefined') return blob;
+            const streamAlgo = mode === 'df' ? 'deflate-raw' : 'gzip';
+            try {
+                return await new Response(blob.stream().pipeThrough(new DecompressionStream(streamAlgo))).blob();
+            } catch (e) {
+                return blob;
+            }
+        }
+
+        function resolveChunkBytes(fileSize) {
+            const v = (document.getElementById('rc-chunk-size') || {}).value || '20';
+            if (v === 'auto') {
+                if (fileSize > 800 * 1048576) return 20 * 1048576;
+                if (fileSize > 200 * 1048576) return 10 * 1048576;
+                if (fileSize > 30 * 1048576) return 5 * 1048576;
+                return 2 * 1048576;
+            }
+            return Number(v) * 1048576;
+        }
+
+        // Tabs
+        window.switchRcTab = function(tab) {
+            document.querySelectorAll('.rc-tab-pane').forEach(p => p.classList.add('hidden'));
+            const pane = document.getElementById('rc-tab-' + tab);
+            if (pane) pane.classList.remove('hidden');
+            document.querySelectorAll('.rc-tab-btn').forEach(b => {
+                const active = b.dataset.rctab === tab;
+                b.className = active
+                    ? 'rc-tab-btn py-2 rounded-xl bg-amber-500/30 text-amber-100 border border-amber-400/45 transition'
+                    : 'rc-tab-btn py-2 rounded-xl text-slate-300 hover:text-white border border-transparent transition';
+            });
+            if (tab === 'vault') window.renderAbyssChunkVault();
+        };
+
+        window.updateRcVideoPresetUI = function() {
+            const v = (document.getElementById('rc-vid-preset') || {}).value;
+            const box = document.getElementById('rc-custom-vid-box');
+            if (box) box.classList.toggle('hidden', v !== 'custom');
+        };
+
+        // FFmpeg studio command presets
+        window.copyBestFfmpegCmd = function(kind) {
+            const cmds = {
+                anime:  'ffmpeg -i input.mp4 -c:v libx265 -tag:v hvc1 -preset slow -crf 24 -x265-params "aq-mode=3:no-sao=1:deblock=-1,-1" -c:a aac -b:a 96k -movflags +faststart anime_720p_hevc.mp4',
+                movie:  'ffmpeg -i input.mp4 -c:v libx265 -tag:v hvc1 -pix_fmt yuv420p10le -preset medium -crf 26 -c:a aac -b:a 96k -movflags +faststart movie_tiny_hevc10.mp4',
+                av1:    'ffmpeg -i input.mp4 -c:v libsvtav1 -preset 6 -crf 34 -pix_fmt yuv420p10le -c:a libopus -b:a 64k -movflags +faststart ultra_tiny_av1.mkv',
+                safari: 'ffmpeg -i input.mp4 -c:v libx264 -profile:v high -level 4.1 -pix_fmt yuv420p -preset slow -crf 23 -c:a aac -b:a 96k -movflags +faststart safari_ios_h264.mp4'
+            };
+            const cmd = cmds[kind] || cmds.anime;
+            try {
+                navigator.clipboard.writeText(cmd);
+                if (typeof showToast === 'function') showToast('✓ تم نسخ أمر FFmpeg الاحترافي!', 'success');
+            } catch (e) {
+                prompt('انسخ أمر الضغط:', cmd);
+            }
+        };
+
+        // ==================== TAB 1: REAL IN-BROWSER VIDEO/IMAGE/DOC COMPRESSOR ====================
+        window._rcAbortVideo = false;
+        let _activeRecorder = null;
+
+        window.abortRealVideoCompress = function() {
+            window._rcAbortVideo = true;
+            try { if (_activeRecorder && _activeRecorder.state !== 'inactive') _activeRecorder.stop(); } catch (e) {}
+            const ab = document.getElementById('rc-abort-vid-btn');
+            if (ab) ab.classList.add('hidden');
+        };
+
+        function getVideoTargetParams() {
+            const preset = (document.getElementById('rc-vid-preset') || {}).value || 'anime';
+            if (preset === 'ultra')  return { maxW: 426,  bps: 250000,  fps: 20 };
+            if (preset === 'anime')  return { maxW: 640,  bps: 500000,  fps: 24 };
+            if (preset === 'bal')    return { maxW: 854,  bps: 900000,  fps: 24 };
+            if (preset === 'hd')     return { maxW: 1280, bps: 1800000, fps: 30 };
+            return {
+                maxW: Math.max(160, Math.min(1920, Number((document.getElementById('rc-cus-w')||{}).value || 640))),
+                bps:  Math.max(100000, Math.min(8000000, Number((document.getElementById('rc-cus-kbps')||{}).value || 650) * 1000)),
+                fps:  Math.max(10, Math.min(60, Number((document.getElementById('rc-cus-fps')||{}).value || 24)))
+            };
+        }
+
+        const ABYSS_CODEC_MATRIX = {
+            av1: {
+                label: 'AV1',
+                webCodecs: 'av01.0.04M.08',
+                mimes: ['video/mp4;codecs=av01.0.05M.08,mp4a.40.2', 'video/webm;codecs=av01.0.05M.08,opus', 'video/webm;codecs=av01,opus', 'video/webm;codecs=av01', 'video/mp4;codecs=av01']
+            },
+            hevc: {
+                label: 'HEVC',
+                webCodecs: 'hvc1.1.6.L93.B0',
+                mimes: ['video/mp4;codecs=hvc1.1.6.L93.B0,mp4a.40.2', 'video/mp4;codecs=hvc1', 'video/mp4;codecs=hev1']
+            },
+            vp9: {
+                label: 'VP9',
+                webCodecs: 'vp09.00.10.08',
+                mimes: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9']
+            },
+            h264: {
+                label: 'H.264/Safari',
+                webCodecs: 'avc1.42E01E',
+                mimes: ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4']
+            },
+            vp8: {
+                label: 'VP8',
+                webCodecs: 'vp8',
+                mimes: ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm']
+            }
+        };
+
+        function findSupportedMimeForCodec(key) {
+            if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+            const c = ABYSS_CODEC_MATRIX[key];
+            if (!c) return '';
+            return c.mimes.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+        }
+
+        function pickBestVideoMime(preferredKey) {
+            const order = ['av1', 'hevc', 'vp9', 'h264', 'vp8'];
+            if (preferredKey && preferredKey !== 'auto') {
+                const exact = findSupportedMimeForCodec(preferredKey);
+                if (exact) return { mime: exact, key: preferredKey, label: ABYSS_CODEC_MATRIX[preferredKey].label, fallback: false };
+                for (const k of order) {
+                    const m = findSupportedMimeForCodec(k);
+                    if (m) return { mime: m, key: k, label: ABYSS_CODEC_MATRIX[k].label, fallback: true, requested: ABYSS_CODEC_MATRIX[preferredKey].label };
+                }
+                return { mime: '', key: '', label: '', fallback: true };
+            }
+            for (const k of order) {
+                const m = findSupportedMimeForCodec(k);
+                if (m) return { mime: m, key: k, label: ABYSS_CODEC_MATRIX[k].label, fallback: false };
+            }
+            return { mime: '', key: '', label: '', fallback: false };
+        }
+
+        window.scanAbyssCodecs = async function() {
+            const box = document.getElementById('rc-codec-probe-box');
+            if (!box) return;
+            box.classList.remove('hidden');
+            const keys = ['av1', 'hevc', 'vp9', 'h264', 'vp8'];
+            const htmlParts = [];
+            for (const k of keys) {
+                const info = ABYSS_CODEC_MATRIX[k];
+                const mrOk = !!findSupportedMimeForCodec(k);
+                let wcOk = false;
+                if (typeof VideoEncoder !== 'undefined' && typeof VideoEncoder.isConfigSupported === 'function') {
+                    try {
+                        const r = await VideoEncoder.isConfigSupported({
+                            codec: info.webCodecs, width: 640, height: 360, bitrate: 500000, framerate: 24
+                        });
+                        wcOk = !!(r && r.supported);
+                    } catch (e) {}
+                }
+                const cls = mrOk
+                    ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200'
+                    : (wcOk ? 'bg-amber-500/20 border-amber-400/45 text-amber-200' : 'bg-rose-500/15 border-rose-400/35 text-rose-300');
+                const tag = mrOk ? 'مدعوم ✓' : (wcOk ? 'عتاد فقط' : 'غير مدعوم');
+                htmlParts.push(`<div class="rounded-xl border p-1.5 ${cls}"><div>${info.label}</div><div class="text-[8px] mt-0.5">${tag}</div></div>`);
+            }
+            box.innerHTML = htmlParts.join('');
+            const st = document.getElementById('rc-status');
+            if (st) st.textContent = '✓ تم فحص كوديكات جهازك — الأخضر يشتغل مباشرة داخل المتصفح، الأصفر مدعوم عتادياً فقط، الأحمر غير مدعوم.';
+        };
+
         window.runRealCompressor = async function(ev) {
             const file = ev.target.files && ev.target.files[0];
             ev.target.value = '';
             if (!file) return;
+
             const st = document.getElementById('rc-status');
             const bar = document.getElementById('rc-prog-bar');
             const acts = document.getElementById('rc-actions');
             const dl = document.getElementById('rc-dl-link');
+            const sg = document.getElementById('rc-stats-grid');
+            const warn = document.getElementById('rc-vid-warn');
+            const abortBtn = document.getElementById('rc-abort-vid-btn');
+
             acts.classList.add('hidden');
-            bar.style.width = '5%';
-            const fmt = (b) => b >= 1048576 ? (b/1048576).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
+            warn.classList.add('hidden');
+            sg.classList.remove('hidden');
+            abortBtn.classList.add('hidden');
+            bar.style.width = '3%';
+            window._rcAbortVideo = false;
+
+            const fmt = window.abyssFmtBytes;
+            document.getElementById('rc-stat-orig').textContent = fmt(file.size);
+            document.getElementById('rc-stat-out').textContent = '...';
+            document.getElementById('rc-stat-save').textContent = '...';
+            document.getElementById('rc-stat-eta').textContent = '...';
+
             const showResult = (blob, outName) => {
                 bar.style.width = '100%';
-                const saved = Math.max(0, Math.round((1 - blob.size / file.size) * 100));
-                st.textContent = `✓ تم الضغط! ${fmt(file.size)} ← ${fmt(blob.size)} (توفير ${saved}%)`;
+                const saved = Math.round((1 - blob.size / file.size) * 100);
+                document.getElementById('rc-stat-out').textContent = fmt(blob.size);
+                document.getElementById('rc-stat-save').textContent = (saved >= 0 ? saved : 0) + '%';
+                document.getElementById('rc-stat-eta').textContent = 'تم';
+                st.textContent = saved > 0
+                    ? `✓ تم الضغط الفعلي! ${fmt(file.size)} ← ${fmt(blob.size)} (وفّرت ${saved}%)`
+                    : `✓ جاهز (${fmt(blob.size)}) — الملف الأصلي كان مضغوط بالفعل.`;
                 const outUrl = URL.createObjectURL(blob);
+                window._lastCompressedFile = new File([blob], outName, { type: blob.type || file.type || 'application/octet-stream' });
                 dl.href = outUrl;
                 dl.download = outName;
+
                 const pbox = document.getElementById('rc-preview-box');
                 const bi = document.getElementById('rc-prev-before-img'), ai = document.getElementById('rc-prev-after-img');
                 const bv = document.getElementById('rc-prev-before-vid'), av = document.getElementById('rc-prev-after-vid');
@@ -20981,23 +21445,23 @@
                 if ((file.type || '').startsWith('image/') && bi && ai) {
                     bi.src = URL.createObjectURL(file); ai.src = outUrl;
                     bi.classList.remove('hidden'); ai.classList.remove('hidden');
-                    if (pbox) pbox.classList.remove('hidden');
+                    pbox.classList.remove('hidden');
                 } else if ((file.type || '').startsWith('video/') && bv && av) {
                     bv.src = URL.createObjectURL(file); av.src = outUrl;
                     bv.classList.remove('hidden'); av.classList.remove('hidden');
-                    if (pbox) pbox.classList.remove('hidden');
+                    pbox.classList.remove('hidden');
                 }
                 acts.classList.remove('hidden');
             };
 
             try {
-                // 1. REAL IMAGE COMPRESSION (Canvas -> WebP/JPEG)
+                // 1. REAL IMAGE COMPRESSION (Canvas -> WebP)
                 if ((file.type || '').startsWith('image/')) {
-                    const q = Number(document.getElementById('rc-img-q').value || 0.68);
+                    const q = Number(document.getElementById('rc-img-q').value || 0.72);
                     const img = new Image();
                     const obj = URL.createObjectURL(file);
                     await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = obj; });
-                    const maxDim = 1920;
+                    const maxDim = 1280;
                     let w = img.width, h = img.height;
                     if (w > maxDim || h > maxDim) {
                         if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -21006,49 +21470,139 @@
                     const c = document.createElement('canvas'); c.width = w; c.height = h;
                     c.getContext('2d').drawImage(img, 0, 0, w, h);
                     URL.revokeObjectURL(obj);
-                    bar.style.width = '65%';
+                    bar.style.width = '70%';
                     const blob = await new Promise(r => c.toBlob(r, 'image/webp', q));
+                    c.width = 0; c.height = 0;
                     if (blob) { showResult(blob, file.name.replace(/\.[^.]+$/, '') + '_min.webp'); return; }
                 }
 
-                // 2. REAL VIDEO RE-ENCODING (MediaRecorder 360p/480p/720p)
-                if ((file.type || '').startsWith('video/') && typeof MediaRecorder !== 'undefined') {
-                    const targetH = Number(document.getElementById('rc-vid-preset').value || 480);
-                    const bitrate = targetH === 480 ? 1400000 : (targetH === 720 ? 2800000 : 5000000);
-                    const v = document.createElement('video');
-                    v.src = URL.createObjectURL(file);
-                    v.muted = true; v.playsInline = true;
-                    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = rej; });
-                    const ratio = v.videoWidth && v.videoHeight ? (v.videoWidth / v.videoHeight) : (16/9);
-                    const h = Math.min(targetH, v.videoHeight || targetH);
-                    const w = Math.round(h * ratio);
-                    const c = document.createElement('canvas'); c.width = w; c.height = h;
-                    const cx = c.getContext('2d');
-                    const stream = c.captureStream(30);
-                    // Attach original audio track when supported
-                    try {
-                        const vs = v.captureStream ? v.captureStream() : (v.mozCaptureStream ? v.mozCaptureStream() : null);
-                        if (vs) vs.getAudioTracks().forEach(t => stream.addTrack(t));
-                    } catch (e) {}
-                    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus'
-                        : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
-                    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+                // 2. REAL IN-BROWSER VIDEO TRANSCODER (single reused canvas + MediaRecorder + WebAudio + Abort)
+                if ((file.type || '').startsWith('video/')) {
+                    const reqCodec = (document.getElementById('rc-vid-codec') || {}).value || 'auto';
+                    const pick = pickBestVideoMime(reqCodec);
+                    const mime = pick.mime;
+                    if (!mime) {
+                        st.textContent = 'متصفحك لا يدعم إعادة ترميز الفيديو مباشرة — استخدم تبويب "تقطيع وإرسال" أو أوامر FFmpeg.';
+                        return;
+                    }
+                    if (pick.fallback && pick.requested) {
+                        warn.textContent = `ℹ جهازك لا يسمح للمتصفح بالترميز المباشر لـ ${pick.requested} — تم التحويل تلقائياً إلى ${pick.label} (أقوى كوديك مدعوم بجهازك). لأقوى ${pick.requested} استخدم أمر FFmpeg بالأسفل.`;
+                        warn.classList.remove('hidden');
+                    }
+                    if (file.size > 120 * 1048576) {
+                        warn.textContent = '⚠ الفيديو أكبر من 120MB: الضغط جوه المتصفح بيشتغل بالزمن الحقيقي وممكن يستهلك رام على الموبايل. للأفلام الكبيرة استخدم تبويب "تقطيع وإرسال".';
+                        warn.classList.remove('hidden');
+                    }
+                    const { maxW, bps, fps } = getVideoTargetParams();
+                    const keepAudio = !!(document.getElementById('rc-keep-audio') || {}).checked;
+                    const srcUrl = URL.createObjectURL(file);
+                    const vid = document.createElement('video');
+                    vid.src = srcUrl;
+                    vid.playsInline = true;
+                    vid.muted = !keepAudio;
+                    vid.crossOrigin = 'anonymous';
+                    vid.preload = 'auto';
+
+                    st.textContent = '⏳ جاري قراءة بيانات الفيديو...';
+                    await new Promise((res, rej) => {
+                        vid.onloadedmetadata = res;
+                        vid.onerror = () => rej(new Error('تعذر فتح الفيديو في المتصفح'));
+                    });
+
+                    const vw = vid.videoWidth || 640, vh = vid.videoHeight || 360;
+                    const scale = Math.min(1, maxW / vw);
+                    const tw = Math.max(2, Math.floor((vw * scale) / 2) * 2);
+                    const th = Math.max(2, Math.floor((vh * scale) / 2) * 2);
+                    const dur = vid.duration || 0;
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = tw; canvas.height = th;
+                    const ctx = canvas.getContext('2d', { alpha: false });
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    const canvasStream = canvas.captureStream(fps);
+
+                    // Attach audio track if supported
+                    let audioCtx = null;
+                    if (keepAudio) {
+                        try {
+                            const capFn = vid.captureStream || vid.mozCaptureStream;
+                            if (typeof capFn === 'function') {
+                                const vs = capFn.call(vid);
+                                vs.getAudioTracks().forEach(t => canvasStream.addTrack(t));
+                            } else if (window.AudioContext || window.webkitAudioContext) {
+                                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                                const srcNode = audioCtx.createMediaElementSource(vid);
+                                const dest = audioCtx.createMediaStreamDestination();
+                                srcNode.connect(dest);
+                                dest.stream.getAudioTracks().forEach(t => canvasStream.addTrack(t));
+                            }
+                        } catch (ae) {}
+                    }
+
                     const chunks = [];
-                    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-                    st.textContent = `⏳ جاري ضغط الفيديو (${w}×${h})... لا تغلق النافذة`;
-                    rec.start(250);
-                    v.play();
-                    const tick = () => {
-                        if (v.paused || v.ended) return;
-                        cx.drawImage(v, 0, 0, w, h);
-                        if (v.duration > 0) bar.style.width = Math.min(98, Math.round((v.currentTime / v.duration) * 100)) + '%';
-                        requestAnimationFrame(tick);
+                    let recBytes = 0;
+                    const rec = new MediaRecorder(canvasStream, { mimeType: mime, videoBitsPerSecond: bps });
+                    _activeRecorder = rec;
+                    abortBtn.classList.remove('hidden');
+
+                    const tStart = Date.now();
+                    rec.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) {
+                            chunks.push(e.data);
+                            recBytes += e.data.size;
+                            document.getElementById('rc-stat-out').textContent = fmt(recBytes);
+                        }
                     };
-                    v.onplay = tick;
-                    await new Promise(res => { v.onended = () => { rec.stop(); res(); }; });
-                    await new Promise(res => { rec.onstop = res; });
-                    const blob = new Blob(chunks, { type: 'video/webm' });
-                    showResult(blob, file.name.replace(/\.[^.]+$/, '') + `_${targetH}p.webm`);
+
+                    const drawLoop = () => {
+                        if (window._rcAbortVideo || vid.paused || vid.ended) return;
+                        ctx.drawImage(vid, 0, 0, tw, th);
+                        if (dur > 0) {
+                            const pct = Math.min(99, Math.round((vid.currentTime / dur) * 100));
+                            bar.style.width = pct + '%';
+                            const elapsed = (Date.now() - tStart) / 1000;
+                            const rem = Math.max(0, dur - vid.currentTime);
+                            const rate = elapsed > 0.5 ? (vid.currentTime / elapsed) : 1;
+                            document.getElementById('rc-stat-eta').textContent = fmtEta(rem / Math.max(0.2, rate));
+                            st.textContent = `🎬 ضغط [${pick.label}] (${tw}×${th} @ ${Math.round(bps/1000)}kbps)... ${pct}%`;
+                        }
+                        if (typeof vid.requestVideoFrameCallback === 'function') {
+                            vid.requestVideoFrameCallback(drawLoop);
+                        } else {
+                            requestAnimationFrame(drawLoop);
+                        }
+                    };
+
+                    const donePromise = new Promise((res) => { rec.onstop = res; });
+                    rec.start(1000);
+                    await vid.play();
+                    drawLoop();
+
+                    await new Promise((res) => {
+                        vid.onended = res;
+                        const chk = setInterval(() => {
+                            if (window._rcAbortVideo || vid.ended) { clearInterval(chk); res(); }
+                        }, 250);
+                    });
+
+                    try { vid.pause(); } catch (e) {}
+                    if (rec.state !== 'inactive') rec.stop();
+                    await donePromise;
+                    abortBtn.classList.add('hidden');
+                    canvas.width = 0; canvas.height = 0;
+                    if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+                    URL.revokeObjectURL(srcUrl);
+                    _activeRecorder = null;
+
+                    if (window._rcAbortVideo) {
+                        st.textContent = '⏹ تم إيقاف الضغط.';
+                        bar.style.width = '0%';
+                        return;
+                    }
+                    const outExt = mime.includes('mp4') ? '.mp4' : '.webm';
+                    const outBlob = new Blob(chunks, { type: mime.split(';')[0] });
+                    showResult(outBlob, file.name.replace(/\.[^.]+$/, '') + `_abyss_${pick.key}_${tw}p${outExt}`);
                     return;
                 }
 
@@ -21062,9 +21616,555 @@
                 }
                 st.textContent = 'متصفحك لا يدعم الضغط المحلي لهذا النوع من الملفات.';
             } catch (e) {
+                abortBtn.classList.add('hidden');
                 st.textContent = 'تعذّر الضغط: ' + (e.message || 'خطأ غير معروف');
             }
         };
+
+        window.sendCompressedDirectly = async function() {
+            const f = window._lastCompressedFile;
+            if (!f) { if (typeof showToast === 'function') showToast('اضغط ملف الأول.', 'warning'); return; }
+            const fb = window._abyssV61Fb;
+            if (!fb || !fb.db || typeof uploadFileToCloud !== 'function') {
+                if (typeof showToast === 'function') showToast('غير متصل بالسحابة حالياً.', 'error');
+                return;
+            }
+            const st = document.getElementById('rc-status');
+            if (st) st.textContent = '📤 جاري رفع الملف المضغوط للشات...';
+            try {
+                const url = await uploadFileToCloud(f, 'compressed');
+                if (!url) throw new Error('فشل الرفع');
+                const rc = (typeof currentRoomCode !== 'undefined' && currentRoomCode) ? currentRoomCode : 'GENERAL';
+                const myK = (typeof myProfile !== 'undefined' && myProfile && myProfile.userKey) || '';
+                const myN = (typeof myProfile !== 'undefined' && myProfile && myProfile.name) || 'عضو';
+                const msgId = `cmp_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+                await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'messages', msgId), {
+                    id: msgId, roomCode: rc,
+                    text: `🗜 ملف مضغوط (${window.abyssFmtBytes(f.size)}): ${f.name}\n${url}`,
+                    senderKey: myK, senderName: myN,
+                    senderColor: (typeof myProfile !== 'undefined' && myProfile && myProfile.color) || '#38bdf8',
+                    senderAvatar: (typeof myProfile !== 'undefined' && myProfile && myProfile.avatar) || '',
+                    timestamp: Date.now()
+                });
+                if (st) st.textContent = '✓ تم إرسال الملف المضغوط للشات!';
+                if (typeof showToast === 'function') showToast('✓ تم إرسال الملف للشات!', 'success');
+            } catch (e) {
+                if (st) st.textContent = '⚠ فشل الإرسال: ' + (e.message || '');
+            }
+        };
+
+        window.sendLastCompressedToPacker = function() {
+            const f = window._lastCompressedFile;
+            if (!f) return;
+            window.switchRcTab('pack');
+            window.abyssBatchSendLargeFile({ target: { files: [f], value: '' } });
+        };
+
+        // ==================== TAB 2: ZERO-RAM CHUNKER, SMART COMPRESSION, OFFLINE VAULT & 30-RETRY SENDER ====================
+        window._abyssBatchPaused = false;
+        window._abyssBatchAborted = false;
+
+        window.toggleAbyssBatchPause = function() {
+            window._abyssBatchPaused = !window._abyssBatchPaused;
+            const b = document.getElementById('rc-batch-pause-btn');
+            if (b) b.textContent = window._abyssBatchPaused ? '▶ استكمال' : '⏸ إيقاف مؤقت';
+        };
+        window.abortAbyssBatch = function() {
+            window._abyssBatchAborted = true;
+            window._abyssBatchPaused = false;
+        };
+
+        function updatePackStats(done, total, rawSum, compSum, startMs, failCount) {
+            const box = document.getElementById('rc-pack-stats');
+            if (box) box.classList.remove('hidden');
+            const bar = document.getElementById('rc-pack-bar');
+            if (bar && total > 0) bar.style.width = Math.round((done / total) * 100) + '%';
+            const cEl = document.getElementById('rc-ps-chunks'); if (cEl) cEl.textContent = `${done}/${total}`;
+            const sEl = document.getElementById('rc-ps-saved');
+            const savedPct = rawSum > 0 ? Math.max(0, Math.round((1 - compSum / rawSum) * 100)) : 0;
+            if (sEl) sEl.textContent = savedPct + '%';
+            const spEl = document.getElementById('rc-ps-speed');
+            const elapsed = (Date.now() - startMs) / 1000;
+            if (spEl) spEl.textContent = elapsed > 0.3 ? window.abyssFmtBytes(Math.round(compSum / elapsed)) + '/ث' : '-';
+            const fEl = document.getElementById('rc-ps-fail'); if (fEl) fEl.textContent = String(failCount || 0);
+        }
+
+        // Offline Vault Preparation (0 internet needed!)
+        window.abyssPreparePackOffline = async function(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            const st = document.getElementById('rc-chunk-status');
+            const pBtn = document.getElementById('rc-batch-pause-btn');
+            const aBtn = document.getElementById('rc-batch-abort-btn');
+            const algo = (document.getElementById('rc-chunk-algo') || {}).value || 'none';
+            const CHUNK = resolveChunkBytes(file.size);
+            const totalChunks = Math.ceil(file.size / CHUNK);
+            const packId = 'pack_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+            window._abyssBatchPaused = false;
+            window._abyssBatchAborted = false;
+            if (pBtn) { pBtn.classList.remove('hidden'); pBtn.textContent = '⏸ إيقاف مؤقت'; }
+            if (aBtn) aBtn.classList.remove('hidden');
+
+            const chunkMeta = {};
+            let rawSum = 0, compSum = 0;
+            const t0 = Date.now();
+
+            try {
+                for (let i = 0; i < totalChunks; i++) {
+                    while (window._abyssBatchPaused && !window._abyssBatchAborted) {
+                        if (st) st.textContent = `⏸ متوقف مؤقتاً عند قطعة ${i + 1} / ${totalChunks}`;
+                        await new Promise(r => setTimeout(r, 300));
+                    }
+                    if (window._abyssBatchAborted) throw new Error('تم إلغاء العملية');
+
+                    const rawSlice = file.slice(i * CHUNK, Math.min(file.size, (i + 1) * CHUNK));
+                    const crc = await window.abyssCrc32(rawSlice);
+                    const { blob: finalBlob, mode } = await compressSliceSmart(rawSlice, algo);
+                    rawSum += rawSlice.size;
+                    compSum += finalBlob.size;
+                    chunkMeta[String(i)] = { m: mode, c: crc, rs: rawSlice.size, cs: finalBlob.size };
+
+                    await idbPut(VAULT_PARTS, { id: `${packId}_${i}`, packId, idx: i, blob: finalBlob, mode, crc });
+                    updatePackStats(i + 1, totalChunks, rawSum, compSum, t0, 0);
+                    if (st) st.textContent = `💾 حفظ بالخزنة: قطعة ${i + 1} / ${totalChunks} (${mode.toUpperCase()})`;
+                }
+                await idbPut(VAULT_META, {
+                    packId, name: file.name, type: file.type || 'application/octet-stream',
+                    size: file.size, compressedSize: compSum, chunkBytes: CHUNK,
+                    totalChunks, algo, chunkMeta, createdAt: Date.now(), version: 8
+                });
+                if (st) st.textContent = `✓ اتخزن أوفلاين في الخزنة! (${totalChunks} قطعة • توفير ${Math.max(0, Math.round((1 - compSum/rawSum)*100))}%) — افتح تبويب "💾 الخزنة" للرفع.`;
+                if (typeof showToast === 'function') showToast('✓ تم تقطيع وضغط الملف في الخزنة المحلية!', 'success');
+            } catch (e) {
+                if (st) st.textContent = '⚠ ' + (e.message || 'تعذر الحفظ بالخزنة');
+            } finally {
+                if (pBtn) pBtn.classList.add('hidden');
+                if (aBtn) aBtn.classList.add('hidden');
+            }
+        };
+
+        // Direct Ultra-Resilient Batch Upload (Manifest First + 30 Retries + Deferred Failed Queue)
+        window.abyssBatchSendLargeFile = async function(ev, fromVaultPackId) {
+            const fb = window._abyssV61Fb;
+            const st = document.getElementById('rc-chunk-status');
+            const pBtn = document.getElementById('rc-batch-pause-btn');
+            const aBtn = document.getElementById('rc-batch-abort-btn');
+
+            if (!fb || !fb.db) {
+                if (st) st.textContent = 'غير متصل بالسحابة حالياً — تقدر تخزّن القطع أوفلاين في "الخزنة" وترفعها بعدين.';
+                return;
+            }
+
+            let file = null, vaultMeta = null;
+            if (fromVaultPackId) {
+                vaultMeta = await idbGet(VAULT_META, fromVaultPackId);
+                if (!vaultMeta) { if (st) st.textContent = 'الحزمة غير موجودة بالخزنة.'; return; }
+                window.switchRcTab('pack');
+            } else {
+                file = ev && ev.target && ev.target.files && ev.target.files[0];
+                if (ev && ev.target && ev.target.value !== undefined) ev.target.value = '';
+                if (!file) return;
+            }
+
+            window._abyssBatchPaused = false;
+            window._abyssBatchAborted = false;
+            if (pBtn) { pBtn.classList.remove('hidden'); pBtn.textContent = '⏸ إيقاف مؤقت'; }
+            if (aBtn) aBtn.classList.remove('hidden');
+
+            const algo = vaultMeta ? vaultMeta.algo : ((document.getElementById('rc-chunk-algo') || {}).value || 'none');
+            const packId = vaultMeta ? vaultMeta.packId : ('pack_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+            const fileName = vaultMeta ? vaultMeta.name : file.name;
+            const fileType = vaultMeta ? vaultMeta.type : (file.type || 'application/octet-stream');
+            const fileSize = vaultMeta ? vaultMeta.size : file.size;
+            const CHUNK = vaultMeta ? vaultMeta.chunkBytes : resolveChunkBytes(file.size);
+            const totalChunks = vaultMeta ? vaultMeta.totalChunks : Math.ceil(file.size / CHUNK);
+
+            const rc = (typeof currentRoomCode !== 'undefined' && currentRoomCode) ? currentRoomCode : 'GENERAL';
+            const myK = (typeof myProfile !== 'undefined' && myProfile && myProfile.userKey) || '';
+            const myN = (typeof myProfile !== 'undefined' && myProfile && myProfile.name) || 'عضو';
+            const packRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'chunk_packs', packId);
+            const t0 = Date.now();
+            let rawSum = 0, compSum = 0, uploadedCount = 0;
+
+            try {
+                // 1. Send Manifest FIRST!
+                await fb.setDoc(packRef, {
+                    packId, version: 8, roomCode: rc, name: fileName, type: fileType,
+                    size: fileSize, chunkBytes: CHUNK, totalChunks, uploadedChunks: 0,
+                    algo, chunkMeta: vaultMeta ? vaultMeta.chunkMeta : {},
+                    parts: {}, status: 'uploading', ts: Date.now()
+                });
+
+                const uploadOneChunk = async (idx, maxAttempts) => {
+                    while (window._abyssBatchPaused && !window._abyssBatchAborted) {
+                        if (st) st.textContent = `⏸ متوقف مؤقتاً عند قطعة ${idx + 1} / ${totalChunks}`;
+                        await new Promise(r => setTimeout(r, 350));
+                    }
+                    if (window._abyssBatchAborted) return { url: '', aborted: true };
+
+                    let finalBlob, mode, crc, rs;
+                    if (vaultMeta) {
+                        const partObj = await idbGet(VAULT_PARTS, `${packId}_${idx}`);
+                        if (!partObj) return { url: '' };
+                        finalBlob = partObj.blob;
+                        mode = partObj.mode;
+                        crc = partObj.crc;
+                        rs = (vaultMeta.chunkMeta && vaultMeta.chunkMeta[String(idx)] && vaultMeta.chunkMeta[String(idx)].rs) || finalBlob.size;
+                    } else {
+                        const rawSlice = file.slice(idx * CHUNK, Math.min(file.size, (idx + 1) * CHUNK));
+                        rs = rawSlice.size;
+                        crc = await window.abyssCrc32(rawSlice);
+                        const compRes = await compressSliceSmart(rawSlice, algo);
+                        finalBlob = compRes.blob;
+                        mode = compRes.mode;
+                    }
+
+                    const ext = mode === 'gz' ? '.abyssgz' : (mode === 'df' ? '.abyssdf' : '');
+                    const partFile = new File([finalBlob], `${fileName}.part${String(idx).padStart(4, '0')}${ext}`, {
+                        type: mode === 'gz' ? 'application/gzip' : 'application/octet-stream'
+                    });
+
+                    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                        if (window._abyssBatchAborted) return { url: '', aborted: true };
+                        if (st) st.textContent = `📤 قطعة ${idx + 1}/${totalChunks} [${mode.toUpperCase()}] • محاولة ${attempt + 1}/${maxAttempts}`;
+                        try {
+                            const u = await uploadFileToCloud(partFile, `chunk_packs/${packId}`);
+                            if (u) return { url: u, mode, crc, rs, cs: finalBlob.size };
+                        } catch (upErr) {
+                            await new Promise(r => setTimeout(r, Math.min(5000, 650 + attempt * 220)));
+                        }
+                    }
+                    return { url: '' };
+                };
+
+                let failedIndices = [];
+                for (let i = 0; i < totalChunks; i++) {
+                    const res = await uploadOneChunk(i, 30);
+                    if (res.aborted) throw new Error('تم إلغاء الرفع');
+                    if (res.url) {
+                        uploadedCount++;
+                        rawSum += res.rs;
+                        compSum += res.cs;
+                        await fb.setDoc(packRef, {
+                            uploadedChunks: uploadedCount,
+                            [`parts.${i}`]: res.url,
+                            [`chunkMeta.${i}`]: { m: res.mode, c: res.crc, rs: res.rs, cs: res.cs },
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    } else {
+                        failedIndices.push(i);
+                    }
+                    updatePackStats(uploadedCount, totalChunks, rawSum, compSum, t0, failedIndices.length);
+                }
+
+                // Deferred cleanup passes: retry ONLY failed chunks at the end (up to 3 passes)
+                let pass = 1;
+                while (failedIndices.length > 0 && pass <= 3) {
+                    const stillFailed = [];
+                    if (st) st.textContent = `🔁 جولة إعادة القطع الفاشلة (#${pass}): متبقي ${failedIndices.length}`;
+                    for (const fi of failedIndices) {
+                        const res = await uploadOneChunk(fi, 30);
+                        if (res.aborted) throw new Error('تم إلغاء الرفع');
+                        if (res.url) {
+                            uploadedCount++;
+                            rawSum += res.rs;
+                            compSum += res.cs;
+                            await fb.setDoc(packRef, {
+                                uploadedChunks: uploadedCount,
+                                [`parts.${fi}`]: res.url,
+                                [`chunkMeta.${fi}`]: { m: res.mode, c: res.crc, rs: res.rs, cs: res.cs },
+                                updatedAt: Date.now()
+                            }, { merge: true });
+                        } else {
+                            stillFailed.push(fi);
+                        }
+                        updatePackStats(uploadedCount, totalChunks, rawSum, compSum, t0, stillFailed.length);
+                    }
+                    failedIndices = stillFailed;
+                    pass++;
+                }
+
+                if (failedIndices.length > 0) {
+                    await fb.setDoc(packRef, { status: 'partial', failedIndices, updatedAt: Date.now() }, { merge: true });
+                    throw new Error(`انتهت المحاولات وتبقت ${failedIndices.length} قطعة لم تُرفع: ${failedIndices.slice(0, 8).join(', ')}`);
+                }
+
+                await fb.setDoc(packRef, { status: 'ready', compressedSize: compSum, updatedAt: Date.now() }, { merge: true });
+                const msgId = `packmsg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'messages', msgId), {
+                    id: msgId, roomCode: rc,
+                    text: `📦 حزمة ملف مضغوط (${window.abyssFmtBytes(fileSize)} • ${totalChunks} قطعة • توفير ${Math.max(0, Math.round((1 - compSum/Math.max(1,rawSum))*100))}%): ${fileName}\n[ABYSS_PACK:${packId}]`,
+                    senderKey: myK, senderName: myN,
+                    senderColor: (typeof myProfile !== 'undefined' && myProfile && myProfile.color) || '#38bdf8',
+                    senderAvatar: (typeof myProfile !== 'undefined' && myProfile && myProfile.avatar) || '',
+                    timestamp: Date.now()
+                });
+                if (st) st.textContent = `✓ تم رفع وإرسال الحزمة كاملة (${totalChunks} قطعة) للشات بنجاح!`;
+                if (typeof showToast === 'function') showToast('✓ تم إرسال الحزمة للشات!', 'success');
+            } catch (err) {
+                if (st) st.textContent = '⚠ ' + (err.message || 'توقف الرفع');
+            } finally {
+                if (pBtn) pBtn.classList.add('hidden');
+                if (aBtn) aBtn.classList.add('hidden');
+            }
+        };
+
+        // Manual Offline Splitter (.abysspart + .abyssmanifest.json)
+        window.abyssSplitLargeFile = async function(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            const st = document.getElementById('rc-chunk-status');
+            const bar = document.getElementById('rc-pack-bar');
+            const algo = (document.getElementById('rc-chunk-algo') || {}).value || 'none';
+            const CHUNK = resolveChunkBytes(file.size);
+            const totalChunks = Math.ceil(file.size / CHUNK);
+            const base = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
+            const chunkMeta = {};
+            const partBlobs = [];
+            let rawSum = 0, compSum = 0;
+
+            for (let i = 0; i < totalChunks; i++) {
+                const rawSlice = file.slice(i * CHUNK, Math.min(file.size, (i + 1) * CHUNK));
+                const crc = await window.abyssCrc32(rawSlice);
+                const { blob: finalBlob, mode } = await compressSliceSmart(rawSlice, algo);
+                chunkMeta[String(i)] = { m: mode, c: crc, rs: rawSlice.size, cs: finalBlob.size };
+                rawSum += rawSlice.size; compSum += finalBlob.size;
+
+                const a = document.createElement('a');
+                const partUrl = URL.createObjectURL(finalBlob);
+                a.href = partUrl;
+                a.download = base + '.part' + String(i).padStart(4, '0') + '.abysspart';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(partUrl), 4000);
+                if (bar) bar.style.width = Math.round(((i + 1) / totalChunks) * 100) + '%';
+                if (st) st.textContent = `✂️ تجزئة وضغط قطعة ${i + 1} / ${totalChunks} [${mode.toUpperCase()}]`;
+                await new Promise(r => setTimeout(r, 150));
+            }
+            const manifest = {
+                abyssChunkPack: 8, name: file.name, type: file.type || 'application/octet-stream',
+                size: file.size, compressedSize: compSum, chunkBytes: CHUNK, totalChunks,
+                algo, chunkMeta, gzipped: false
+            };
+            const ma = document.createElement('a');
+            ma.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+            ma.download = base + '.abyssmanifest.json';
+            document.body.appendChild(ma); ma.click(); ma.remove();
+            if (st) st.textContent = `✓ تم تصدير ${totalChunks} قطعة + ملف التعريف (توفير ${Math.max(0, Math.round((1 - compSum/rawSum)*100))}%)!`;
+        };
+
+        // ==================== TAB 3: JOIN, VERIFY CRC32, DECOMPRESS & STREAM TO DISK ====================
+        window.abyssJoinLargeChunks = async function(ev) {
+            const files = Array.from(ev.target.files || []);
+            ev.target.value = '';
+            if (!files.length) return;
+            const st = document.getElementById('rc-join-status');
+            const bar = document.getElementById('rc-join-bar');
+            const mFile = files.find(f => /\.abyssmanifest\.json$/i.test(f.name));
+            const parts = files.filter(f => /\.abysspart$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
+            if (!parts.length) {
+                if (st) st.textContent = 'اختر ملفات .abysspart مع ملف .abyssmanifest.json.';
+                return;
+            }
+            let manifest = { name: parts[0].name.replace(/\.part\d+\.abysspart$/i, ''), type: 'application/octet-stream', gzipped: false, chunkMeta: {} };
+            if (mFile) {
+                try { manifest = { ...manifest, ...JSON.parse(await mFile.text()) }; } catch (e) {}
+            }
+            const totalSize = parts.reduce((acc, f) => acc + (f.size || 0), 0);
+            let ws = null;
+            if (typeof window.showSaveFilePicker === 'function' && totalSize > 80 * 1048576) {
+                try {
+                    const fh = await window.showSaveFilePicker({ suggestedName: manifest.name || 'restored_video.mp4' });
+                    ws = await fh.createWritable();
+                } catch (e) {}
+            }
+            const blobs = [];
+            let badCrc = 0;
+            for (let i = 0; i < parts.length; i++) {
+                const cm = (manifest.chunkMeta && manifest.chunkMeta[String(i)]) || null;
+                const mode = cm ? cm.m : (manifest.gzipped ? 'gz' : 'raw');
+                const restored = await decompressSlice(parts[i], mode);
+                if (cm && cm.c) {
+                    const gotCrc = await window.abyssCrc32(restored);
+                    if (gotCrc !== cm.c) badCrc++;
+                }
+                if (ws) await ws.write(restored);
+                else blobs.push(restored);
+                if (bar) bar.style.width = Math.round(((i + 1) / parts.length) * 100) + '%';
+                if (st) st.textContent = `🧩 فك وتجميع قطعة ${i + 1} / ${parts.length} [${mode.toUpperCase()}]`;
+                await new Promise(r => setTimeout(r, 15));
+            }
+            if (ws) {
+                await ws.close();
+                if (st) st.textContent = `✓ تم الحفظ مباشرة للقرص: ${manifest.name}` + (badCrc ? ` (تحذير: ${badCrc} قطعة ببصمة مختلفة)` : ' (كل البصمات سليمة ✓)');
+            } else {
+                const finalBlob = new Blob(blobs, { type: manifest.type || 'application/octet-stream' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(finalBlob); a.download = manifest.name || 'restored_file';
+                document.body.appendChild(a); a.click(); a.remove();
+                if (st) st.textContent = `✓ تم التجميع وفك الضغط (${window.abyssFmtBytes(finalBlob.size)}): ${manifest.name}` + (badCrc ? ` • تحذير ${badCrc}` : ' • سليم 100% ✓');
+            }
+        };
+
+        window.abyssDownloadAndJoinPack = async function(packId) {
+            const fb = window._abyssV61Fb;
+            const st = document.getElementById('rc-join-status');
+            const bar = document.getElementById('rc-join-bar');
+            if (!fb || !packId) { if (typeof showToast === 'function') showToast('أدخل كود حزمة صحيح.', 'warning'); return; }
+            try {
+                if (typeof showToast === 'function') showToast('⏳ جاري قراءة دليل الحزمة...', 'info');
+                if (st) st.textContent = '⏳ جاري قراءة دليل الحزمة...';
+                const snap = await fb.getDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'chunk_packs', packId));
+                if (!snap.exists()) {
+                    if (typeof showToast === 'function') showToast('الحزمة غير موجودة على السحابة.', 'error');
+                    if (st) st.textContent = 'الحزمة غير موجودة.';
+                    return;
+                }
+                const d = snap.data() || {};
+                const partsObj = d.parts || {};
+                const metaObj = d.chunkMeta || {};
+                const total = Number(d.totalChunks || Object.keys(partsObj).length || 0);
+                if (!total) return;
+
+                let ws = null;
+                if (typeof window.showSaveFilePicker === 'function' && Number(d.size || 0) > 80 * 1048576) {
+                    const fh = await window.showSaveFilePicker({ suggestedName: d.name || 'abyss_video.mp4' });
+                    ws = await fh.createWritable();
+                }
+                const blobs = [];
+                for (let i = 0; i < total; i++) {
+                    const u = partsObj[String(i)] || d[`parts.${i}`];
+                    if (!u) throw new Error(`القطعة ${i + 1} مفقودة`);
+                    const cm = metaObj[String(i)] || d[`chunkMeta.${i}`] || null;
+                    const mode = cm ? cm.m : (d.gzipped ? 'gz' : 'raw');
+
+                    let restored = null;
+                    for (let t = 0; t < 30; t++) {
+                        try {
+                            if (st) st.textContent = `⬇ تحميل وفك قطعة ${i + 1}/${total} [${mode.toUpperCase()}] (محاولة ${t + 1}/30)`;
+                            const r = await fetch(u);
+                            if (!r.ok) throw new Error('http');
+                            const b = await r.blob();
+                            const dec = await decompressSlice(b, mode);
+                            if (cm && cm.c) {
+                                const gotCrc = await window.abyssCrc32(dec);
+                                if (gotCrc !== cm.c) throw new Error('crc');
+                            }
+                            restored = dec;
+                            break;
+                        } catch (e) {
+                            await new Promise(res => setTimeout(res, 1100));
+                        }
+                    }
+                    if (!restored) throw new Error(`تعذر تحميل أو التحقق من قطعة ${i + 1} بعد 30 محاولة`);
+                    if (ws) await ws.write(restored);
+                    else blobs.push(restored);
+                    if (bar) bar.style.width = Math.round(((i + 1) / total) * 100) + '%';
+                    if (typeof showToast === 'function' && (i === 0 || (i + 1) % 4 === 0 || i === total - 1)) {
+                        showToast(`⬇ تحميل وفك قطعة ${i + 1} / ${total}...`, 'info');
+                    }
+                }
+                if (ws) {
+                    await ws.close();
+                    if (st) st.textContent = `✓ تم فك وحفظ الملف الأصلي مباشرة على القرص: ${d.name}`;
+                    if (typeof showToast === 'function') showToast(`✓ تم حفظ الملف على القرص: ${d.name}`, 'success');
+                } else {
+                    const out = new Blob(blobs, { type: d.type || 'application/octet-stream' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(out); a.download = d.name || 'restored_file';
+                    document.body.appendChild(a); a.click(); a.remove();
+                    if (st) st.textContent = `✓ تم تجميع وفك الملف بالكامل: ${d.name}`;
+                    if (typeof showToast === 'function') showToast(`✓ تم تجميع وتحميل الملف: ${d.name}`, 'success');
+                }
+            } catch (e) {
+                if (st) st.textContent = '⚠ فشل التجميع: ' + (e.message || '');
+                if (typeof showToast === 'function') showToast('⚠ فشل التجميع: ' + (e.message || ''), 'error');
+            }
+        };
+
+        // ==================== TAB 4: OFFLINE VAULT UI ====================
+        window.renderAbyssChunkVault = async function() {
+            const list = document.getElementById('rc-vault-list');
+            if (!list) return;
+            try {
+                const packs = await idbGetAll(VAULT_META);
+                if (!packs.length) {
+                    list.innerHTML = '<div class="text-slate-400 text-center py-6">لا توجد حزم محفوظة في الخزنة المحلية حالياً.</div>';
+                    return;
+                }
+                packs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                list.innerHTML = packs.map(p => {
+                    const saved = p.size > 0 ? Math.max(0, Math.round((1 - (p.compressedSize || p.size) / p.size) * 100)) : 0;
+                    const safeName = String(p.name || 'file').replace(/[<>]/g, '');
+                    return `<div class="p-2.5 rounded-2xl bg-black/40 border border-purple-400/25 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="font-extrabold text-white truncate">${safeName}</div>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 shrink-0">${p.totalChunks} قطعة</span>
+                        </div>
+                        <div class="text-[9.5px] text-slate-300">الأصل: ${window.abyssFmtBytes(p.size)} • بعد الضغط: ${window.abyssFmtBytes(p.compressedSize || p.size)} (توفير ${saved}%)</div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px] font-extrabold">
+                            <button type="button" onclick="window.abyssBatchSendLargeFile(null, '${p.packId}')" class="py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-abyss-950">📤 ارفع للشات</button>
+                            <button type="button" onclick="window.exportVaultPack('${p.packId}')" class="py-1.5 rounded-xl bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-400/40 text-emerald-100">⬇ تصدير</button>
+                            <button type="button" onclick="window.deleteVaultPack('${p.packId}', ${p.totalChunks})" class="py-1.5 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/40 text-rose-100">🗑 حذف</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                list.innerHTML = '<div class="text-rose-300 text-center py-4">تعذر قراءة الخزنة.</div>';
+            }
+        };
+
+        window.deleteVaultPack = async function(packId, totalChunks) {
+            await idbDelPack(packId, totalChunks);
+            window.renderAbyssChunkVault();
+        };
+
+        window.exportVaultPack = async function(packId) {
+            const meta = await idbGet(VAULT_META, packId);
+            if (!meta) return;
+            const base = meta.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
+            const ma = document.createElement('a');
+            ma.href = URL.createObjectURL(new Blob([JSON.stringify({ abyssChunkPack: 8, ...meta })], { type: 'application/json' }));
+            ma.download = base + '.abyssmanifest.json';
+            document.body.appendChild(ma); ma.click(); ma.remove();
+            for (let i = 0; i < meta.totalChunks; i++) {
+                const part = await idbGet(VAULT_PARTS, `${packId}_${i}`);
+                if (!part) continue;
+                const a = document.createElement('a');
+                const u = URL.createObjectURL(part.blob);
+                a.href = u; a.download = base + '.part' + String(i).padStart(4, '0') + '.abysspart';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(u), 3000);
+                await new Promise(r => setTimeout(r, 140));
+            }
+        };
+
+        // Chat message auto-linker for [ABYSS_PACK:pack_...]
+        setInterval(() => {
+            try {
+                const mc = document.getElementById('messages-container');
+                if (!mc) return;
+                mc.querySelectorAll('div').forEach(el => {
+                    if (el.children.length > 0 || el.dataset.packLinked === '1') return;
+                    const txt = el.textContent || '';
+                    const m = /\[ABYSS_PACK:(pack_[a-zA-Z0-9_]+)\]/.exec(txt);
+                    if (m) {
+                        el.dataset.packLinked = '1';
+                        const pid = m[1];
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.textContent = '⬇ تحميل وفحص وفك وتجميع الملف بالكامل';
+                        btn.style.cssText = 'display:block;margin-top:6px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#0ea5e9,#10b981);border:0;color:#040a14;font-weight:900;font-size:11px;cursor:pointer;width:100%;';
+                        btn.onclick = (ev) => { ev.stopPropagation(); window.abyssDownloadAndJoinPack(pid); };
+                        el.textContent = txt.replace(m[0], '').trim();
+                        el.appendChild(btn);
+                    }
+                });
+            } catch (e) {}
+        }, 2000);
+    })();
     </script>
 
 </body>
